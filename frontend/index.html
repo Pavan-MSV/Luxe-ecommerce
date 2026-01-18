@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Luxe | Premium E-Commerce</title>
+  </head>
+  <body>
+    <!-- App Container -->
+    <div id="app">
+      <!-- Hero Section -->
+      <section class="container flex items-center justify-between" style="min-height: 80vh; padding-top: 5rem;">
+        <div class="hero-content animate-fade-in" style="max-width: 600px;">
+          <h1 style="margin-bottom: 1.5rem;">Elevate Your <br />Lifestyle.</h1>
+          <p style="color: var(--text-muted); font-size: 1.2rem; margin-bottom: 2.5rem; max-width: 450px;">
+            Discover a curated collection of premium essentials designed for the modern individual. Quality meets aesthetic.
+          </p>
+          <div class="flex gap-4">
+             <a href="/shop.html" class="btn btn-primary">Shop Now</a>
+             <a href="#featured" class="btn btn-outline">Explore</a>
+          </div>
+        </div>
+        <div class="hero-image animate-fade-in delay-200">
+             <!-- Placeholder for Hero 3D Element or Image -->
+             <div class="glass-card" style="width: 400px; height: 500px; display: flex; align-items: center; justify-content: center;">
+                <span style="color: var(--text-muted); font-size: 5rem;">✨</span>
+             </div>
+        </div>
+      </section>
+
+      <!-- Featured Section -->
+      <section id="featured" class="container" style="padding-bottom: 5rem;">
+         <div class="flex justify-between items-center" style="margin-bottom: 3rem;">
+            <h2>Featured Collection</h2>
+            <a href="/shop.html" style="color: var(--primary);">View All &rarr;</a>
+         </div>
+         <div id="featured-grid" class="product-grid">
+             <!-- Products injected via JS -->
+             <div class="glass-card flex justify-center items-center" style="height: 300px;">
+                <p>Loading...</p>
+             </div>
+         </div>
+      </section>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

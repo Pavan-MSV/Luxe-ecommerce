@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cart | Luxe</title>
+</head>
+
+<body>
+    <div id="app">
+        <section class="container" style="padding-top: 8rem; padding-bottom: 5rem;">
+            <h1 class="animate-fade-in" style="margin-bottom: 2rem;">Your Cart</h1>
+            <div id="cart-container" class="animate-fade-in delay-100">
+                <!-- Cart items will be injected here -->
+                <div class="glass-card" style="text-align: center; padding: 3rem;">
+                    <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Your cart is currently empty.</p>
+                    <a href="/shop.html" class="btn btn-primary">Start Shopping</a>
+                </div>
+            </div>
+
+            <div id="cart-summary" class="glass-card animate-fade-in delay-200"
+                style="margin-top: 2rem; display: none;">
+                <div class="flex justify-between items-center" style="margin-bottom: 1.5rem;">
+                    <span style="font-size: 1.2rem; color: var(--text-muted);">Total</span>
+                    <span id="cart-total" style="font-size: 2rem; font-weight: 700; color: var(--primary);">$0.00</span>
+                </div>
+                <button id="checkout-btn" class="btn btn-primary" style="width: 100%; padding: 1rem;">Proceed to
+                    Checkout</button>
+            </div>
+        </section>
+
+        <!-- Checkout Modal -->
+        <div id="checkout-modal"
+            style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; justify-content: center; align-items: center; padding: 1rem;">
+            <div class="glass-card animate-fade-in"
+                style="width: 100%; max-width: 500px; position: relative; max-height: 90vh; overflow-y: auto;">
+                <button id="close-checkout"
+                    style="position: absolute; top: 1rem; right: 1rem; background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer;">&times;</button>
+                <h2 style="margin-bottom: 2rem; text-align: center;">Checkout</h2>
+                <form id="checkout-form">
+                    <div style="margin-bottom: 1rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Full
+                            Name</label>
+                        <input id="cx-name" type="text" required
+                            style="width: 100%; padding: 0.75rem; border-radius: var(--radius-sm); border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.3); color: white;"
+                            placeholder="John Doe">
+                    </div>
+                    <div style="margin-bottom: 1rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Shipping
+                            Address</label>
+                        <input id="cx-address" type="text" required
+                            style="width: 100%; padding: 0.75rem; border-radius: var(--radius-sm); border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.3); color: white;"
+                            placeholder="123 Main St, City">
+                    </div>
+                    <div style="margin-bottom: 2rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Payment
+                            Method</label>
+                        <select id="cx-payment"
+                            style="width: 100%; padding: 0.75rem; border-radius: var(--radius-sm); border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.3); color: white;">
+                            <option value="cod">Cash on Delivery</option>
+                            <option value="card">Credit Card (Simulation)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Complete Order</button>
+                    <p id="checkout-error" style="color: #ef4444; margin-top: 1rem; display: none; text-align: center;">
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script type="module">
+        import './src/style.css'
+        import { initLayout } from './src/layout.js'
+        import { cart } from './src/cart.js'
+        import { initLayout } from './src/layout.js'
+        import { cart } from './src/cart.js'
+        import { auth } from './src/auth.js'
+        import { API_URL } from './src/api.js'
+
+        initLayout();
+
+        const container = document.getElementById('cart-container');
+        const summary = document.getElementById('cart-summary');
+        const totalEl = document.getElementById('cart-total');
+        const checkoutBtn = document.getElementById('checkout-btn');
+        const checkoutModal = document.getElementById('checkout-modal');
+        const closeCheckout = document.getElementById('close-checkout');
+        const checkoutForm = document.getElementById('checkout-form');
+        const errorMsg = document.getElementById('checkout-error');
+
+        // Modal Logic
+        if (checkoutBtn) {
+            checkoutBtn.addEventListener('click', () => {
+                if (auth.currentUser) {
+                    document.getElementById('cx-name').value = auth.currentUser.displayName || '';
+                }
+                checkoutModal.style.display = 'flex';
+            });
+        }
+
+        function close() {
+            checkoutModal.style.display = 'none';
+        }
+        if (closeCheckout) closeCheckout.onclick = close;
+        if (checkoutModal) checkoutModal.onclick = (e) => { if (e.target === checkoutModal) close(); };
+
+        // Celebration Animation
+        function triggerCelebration() {
+            var duration = 3 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 9999 };
+
+            function randomInRange(min, max) {
+                return Math.random() * (max - min) + min;
+            }
+
+            var interval = setInterval(function () {
+                var timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                var particleCount = 50 * (timeLeft / duration);
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+            }, 250);
+
+            // Big burst in the center
+            confetti({
+                origin: { y: 0.6 },
+                spread: 100,
+                particleCount: 150,
+                startVelocity: 45
+            });
+        }
+
+        // Handle Order
+        if (checkoutForm) {
+            checkoutForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = checkoutForm.querySelector('button');
+                const originalText = btn.innerText;
+                btn.innerText = "Processing...";
+                btn.disabled = true;
+                errorMsg.style.display = 'none';
+                errorMsg.innerText = "";
+
+                const orderData = {
+                    customer: {
+                        name: document.getElementById('cx-name').value,
+                        address: document.getElementById('cx-address').value,
+                        email: auth.currentUser ? auth.currentUser.email : 'guest@example.com',
+                        uid: auth.currentUser ? auth.currentUser.uid : 'guest'
+                    },
+                    items: cart.items,
+                    total: cart.items.reduce((sum, item) => sum + (item.price * item.quantity), 0),
+                    paymentMethod: document.getElementById('cx-payment').value,
+                    status: 'pending'
+                };
+
+                try {
+                    const response = await fetch(`${API_URL}/orders`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(orderData)
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        triggerCelebration();
+                        cart.items = [];
+                        cart.save();
+                        checkoutModal.style.display = 'none';
+                        container.innerHTML = `
+                            <div class="glass-card animate-fade-in" style="text-align: center; padding: 3rem;">
+                                <h2 style="color: var(--accent); margin-bottom: 1rem;">Order Placed Successfully!</h2>
+                                <p style="color: var(--text-muted); margin-bottom: 2rem;">Order ID: ${result.order_id}</p>
+                                <a href="/shop.html" class="btn btn-primary">Continue Shopping</a>
+                            </div>
+                        `;
+                        summary.style.display = 'none';
+                    } else {
+                        throw new Error(result.error || "Order failed");
+                    }
+                } catch (err) {
+                    console.error(err);
+                    errorMsg.innerText = "Error: " + err.message;
+                    errorMsg.style.display = 'block';
+                } finally {
+                    btn.innerText = originalText;
+                    btn.disabled = false;
+                }
+            });
+        }
+
+        function renderCart() {
+            if (cart.items.length === 0) {
+                container.innerHTML = `
+                    <div class="glass-card" style="text-align: center; padding: 3rem;">
+                        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Your cart is currently empty.</p>
+                        <a href="/shop.html" class="btn btn-primary">Start Shopping</a>
+                    </div>
+                `;
+                summary.style.display = 'none';
+                return;
+            }
+
+            container.innerHTML = cart.items.map((item, index) => `
+                <div class="glass-card flex items-center gap-4" style="margin-bottom: 1rem; padding: 1rem;">
+                    <img src="${item.image}" alt="${item.name}" style="width: 80px; height: 80px; object-fit: contain; background: #2a2a30; border-radius: var(--radius-sm);">
+                    <div style="flex: 1;">
+                        <h3 style="font-size: 1.1rem; margin-bottom: 0.2rem;">${item.name}</h3>
+                        <div style="color: var(--accent); font-size: 0.9rem;">$${item.price}</div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="flex items-center gap-4" style="background: rgba(255,255,255,0.05); padding: 0.2rem 0.5rem; border-radius: 99px;">
+                            <button class="btn-qty" data-action="decrease" data-id="${item.id}" style="background:none; border:none; color:white; cursor:pointer; font-size:1.2rem; padding: 0 0.5rem;">−</button>
+                            <span style="font-weight: 600;">${item.quantity}</span>
+                            <button class="btn-qty" data-action="increase" data-id="${item.id}" style="background:none; border:none; color:white; cursor:pointer; font-size:1.2rem; padding: 0 0.5rem;">+</button>
+                        </div>
+                        <button class="btn-remove" data-id="${item.id}" style="background: none; border: none; color: #ef4444; cursor: pointer;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            const total = cart.items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            totalEl.innerText = `$${total.toFixed(2)}`;
+            summary.style.display = 'block';
+
+            attachListeners();
+        }
+
+        function attachListeners() {
+            document.querySelectorAll('.btn-qty').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = parseInt(e.target.dataset.id);
+                    const action = e.target.dataset.action;
+                    const item = cart.items.find(i => i.id === id);
+
+                    if (item) {
+                        if (action === 'increase') {
+                            item.quantity++;
+                        } else if (action === 'decrease') {
+                            item.quantity--;
+                            if (item.quantity <= 0) {
+                                cart.items = cart.items.filter(i => i.id !== id);
+                            }
+                        }
+                        cart.save(); // Saves and updates badge
+                        renderCart(); // Re-render page
+                    }
+                });
+            });
+
+            document.querySelectorAll('.btn-remove').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    // Find the closest button if the click hit the SVG
+                    const target = e.target.closest('.btn-remove');
+                    const id = parseInt(target.dataset.id);
+                    cart.items = cart.items.filter(i => i.id !== id);
+                    cart.save();
+                    renderCart();
+                });
+            });
+        }
+
+        renderCart();
+    </script>
+</body>
+
+</html>
