@@ -20,8 +20,8 @@ async function loadFeatured() {
     return;
   }
 
-  // Show top 3
-  const featured = products.slice(0, 3);
+  // Show more items on the hero section
+  const featured = products.slice(0, 6);
 
   grid.innerHTML = featured.map((product, index) => `
     <div class="glass-card product-card animate-fade-in delay-${(index + 1) * 100}">

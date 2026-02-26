@@ -1,3 +1,5 @@
+import { API_URL } from './api.js';
+
 export function initChatbot() {
     if (document.getElementById('chat-widget')) return; // Prevent duplicate
     const chatHTML = `
@@ -21,6 +23,10 @@ export function initChatbot() {
     const input = document.getElementById('chat-input');
     const messages = document.getElementById('chat-messages');
 
+    // Prefer configured backend URL; fall back to relative /api for local dev
+    const base = (API_URL || '').replace(/\/$/, '');
+    const chatEndpoint = base ? `${base}/chat` : '/api/chat';
+
     toggle.addEventListener('click', () => {
         const isHidden = window.style.display === 'none';
         window.style.display = isHidden ? 'flex' : 'none';
@@ -33,7 +39,7 @@ export function initChatbot() {
             input.value = '';
 
             try {
-                const res = await fetch('http://localhost:5000/api/chat', {
+                const res = await fetch(chatEndpoint, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ message: userMsg })

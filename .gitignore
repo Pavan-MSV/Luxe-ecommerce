@@ -17,3 +17,7 @@ frontend/build/
 # IDE
 .vscode/
 .idea/
+
+# Firebase
+firebase-debug.log
+.firebase/
